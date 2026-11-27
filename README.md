@@ -104,6 +104,21 @@ Gruba `bende çalışmıyor` yazınca bot, testleri geçen bir arkadaşın ortam
 
 **Demo:** `kur-quixbugs.js` bu bilgisayarda iki gerçek ortam kaydı üretir. Sude'de pytest'li Python 3.11 ile testler geçiyor. Dilara'da ise PATH'te pytest'siz Python 3.14 önde, `python -m pytest` kırılıyor (bu projeyi yaparken bizim de başımıza gelen sorun). Sahnede Dilara olarak `bende çalışmıyor` yaz. Bilgisayarda pytest'siz ikinci bir Python yoksa Dilara'nın kaydı simüle edilir ve `simule: true` olarak işaretlenir.
 
+## GitHub issue bildirimleri
+
+GitHub'da bir issue **açılınca, birine atanınca ya da kapanınca** gruba mesaj düşer ve atanan kişi **etiketlenir** (gerçek WhatsApp'ta @etiket, grup sessizdeyken bile bildirim düşürür). Atanan kişinin açık bir görevi varsa bot "önceliği konuşun" der; `bug` / `acil` etiketli issue'lar ayrıca vurgulanır.
+
+- **Webhook (gerçek kullanım):** repo Settings → Webhooks → `https://<sunucu>/api/github`, olay: *Issues*. `GITHUB_WEBHOOK_SECRET` ayarlıysa imza doğrulanır.
+- **İzleme (token gerektirmez):** `GITHUB_REPO=sahip/repo` ile başlatılırsa public repo dakikada bir kontrol edilir.
+- GitHub kullanıcı adı → ekipteki ad eşleştirmesi: `data/github-ekip.json` (ör. `{"Aykuutt": "Aykut"}`).
+- Gruptan: `issue'larım` (sana atananlar), `issue'lar` (tüm açıklar).
+
+**Demo:** GitHub'ın webhook ile gönderdiği isteğin aynısını yerel sunucuya yollar (gerçek repoya issue açmaz):
+```powershell
+node demo/issue.js sahne
+```
+(Dilara "Login sayfası mobilde taşıyor" issue'sunu açar, Aykut onu Nuri'ye atar.) Diğerleri: `node demo/issue.js ac "<başlık>" <açan> [atanan] [etiket]`, `ata <no> <kişi> <atayan>`, `kapat <no> <kişi>`.
+
 ## İkinci demo: SürüTakip (Node.js)
 
 ```powershell
@@ -130,6 +145,7 @@ Sahne bug'ı: `node demo/bug.js` (Aykut'un "boşlukları temizle" commit'i ateş
 | `rapor` | Rapor özeti + link |
 | `bende çalışmıyor` / `ortam <kişi>` | Ortamını çalışan biriyle karşılaştırır, muhtemel sebebi söyler |
 | `ortamlar` | Kimin ortam bilgisi var, özetleri |
+| `issue'larım` / `issue'lar` | Sana atanan / tüm açık GitHub issue'ları |
 | `yardım` | Komut listesi |
 
 Normal sohbet mesajlarına bot karışmaz ve sohbet diske kaydedilmez.

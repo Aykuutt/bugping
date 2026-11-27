@@ -227,6 +227,8 @@ class Bot {
       if (/^bitti$|^bitirdim$/.test(m)) return this.bitti(kisi);
       if (/^rapor$/.test(m)) return this.rapor();
       if (/^ortamlar$/.test(m)) return this.ortamListesi();
+      if (/^(issue'?larım|issuelarim|issue'?larim|bana atananlar)$/.test(m)) return this.issueListesi(kisi);
+      if (/^(issue'?lar|issuelar|açık issue'?lar)$/.test(m)) return this.issueListesi(null);
       if (/^(neden )?bende (çalışmıyor|calismiyor|çalışmıyo|çalışmadı)\??$/.test(m)) return this.ortamFarki(kisi, null);
       const o = metin.match(/^\s*ortam(?:\s+@?(\S+))?\s*$/i);
       if (o) return this.ortamFarki(kisi, o[1] || null);
@@ -252,7 +254,40 @@ class Bot {
       '`rapor` → proje raporu',
       '`bende çalışmıyor` / `ortam <kişi>` → ortamını çalışan biriyle karşılaştır',
       '`ortamlar` → kimin ortam bilgisi var',
+      '`issue\'larım` / `issue\'lar` → sana atanan / tüm açık GitHub issue\'ları',
     ].join('\n'));
+  }
+
+  /* ---------- GitHub issue'ları ---------- */
+  issueAcildi(i, kim, yenidenAcildi) {
+    const s = [`📋 *${yenidenAcildi ? 'Issue yeniden açıldı' : 'Yeni issue'} #${i.no}:* "${i.baslik}"${kim && kim !== '?' ? ` · açan @${kim}` : ''}`];
+    if (i.etiketler.length) s.push(`🏷️ ${i.etiketler.map((e) => `\`${e}\``).join(' ')}`);
+    if (i.atananlar.length) s.push(`👤 ${i.atananlar.map((a) => `@${yonelme(a)}`).join(', ')} atandı. Haberin olsun!`);
+    else s.push('👤 Henüz kimseye atanmadı.');
+    if (i.etiketler.some((e) => /bug|hata|acil|urgent|critical/i.test(e))) s.push('⚠️ Acil/bug etiketli, öncelik verin.');
+    if (i.url) s.push(i.url);
+    this.soyle(s.join('\n'));
+  }
+
+  issueAtandi(i, atanan, kim) {
+    const v = veri.oku();
+    const acikGorev = v.gorevler.filter((g) => g.kisi === atanan && !g.bitis);
+    const s = [`👤 Issue #${i.no} "${i.baslik}" @${yonelme(atanan)} atandı${kim && kim !== '?' ? ` (atayan @${kim})` : ''}.`];
+    if (acikGorev.length) s.push(`📌 @${iyelik(atanan)} şu an açık görevi var: "${acikGorev[acikGorev.length - 1].baslik}". Önceliği konuşun.`);
+    s.push(`@${atanan} üstlenmek için \`yapıyorum: issue #${i.no}\` yazabilirsin.`);
+    this.soyle(s.join('\n'));
+  }
+
+  issueKapandi(i, kim) {
+    this.soyle(`✅ *Issue #${i.no} kapandı:* "${i.baslik}"${kim && kim !== '?' ? ` · kapatan @${kim}` : ''}${i.atananlar.length ? `. Emeği geçen: ${i.atananlar.map((a) => `@${a}`).join(', ')}` : ''}`);
+  }
+
+  issueListesi(kisi) {
+    if (!this.github) return this.soyle('GitHub bağlantısı kurulmamış.');
+    const liste = this.github.acikOlanlar(kisi);
+    if (!liste.length) return this.soyle(kisi ? `@${kisi} sana atanmış açık issue yok 🎉` : 'Açık issue yok 🎉');
+    const satir = (i) => `• #${i.no} "${i.baslik}"${i.atananlar.length ? ` · ${i.atananlar.map((a) => `@${a}`).join(', ')}` : ' · atanmamış'}${i.etiketler.length ? ` · ${i.etiketler.map((e) => `\`${e}\``).join(' ')}` : ''}`;
+    return this.soyle(`*${kisi ? `@${iyelik(kisi)} issue'ları` : 'Açık issue\'lar'}*\n${liste.map(satir).join('\n')}`);
   }
 
   /* ---------- "bende çalışıyor, sende çalışmıyor" ---------- */

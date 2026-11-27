@@ -142,7 +142,7 @@ const RENKLER = ['#1FA855', '#C2185B', '#E06D00', '#3F51B5', '#00838F', '#8E24AA
 let ekip = [];
 let BOT = 'BugPing';
 const renk = (ad) => (ad === BOT ? '#128C7E' : RENKLER[Math.max(0, ekip.indexOf(ad)) % RENKLER.length]);
-const CIPLER = ['ben', 'düzelt', 'geri al', 'bende çalışmıyor', 'nerede kaldım', 'durum', 'atama', 'ortamlar', 'son', 'görevler', 'bitti', 'rapor', 'yardım'];
+const CIPLER = ['ben', 'düzelt', 'geri al', 'bende çalışmıyor', "issue'larım", 'nerede kaldım', 'durum', 'atama', 'ortamlar', 'son', 'görevler', 'bitti', 'rapor', 'yardım'];
 
 function bicim(metin) {
   const sen = $('#kisi').value;
@@ -222,7 +222,7 @@ async function gonder(metin) {
   metin = metin.trim();
   if (!metin) return;
   $('#metin').value = '';
-  const komut = /^(ben|düzelt|duzelt|geri ?al|durum|son|nerede kald|görevler|gorevler|bitti|bitirdim|rapor|yardım|yardim|yapıyorum|yapiyorum|yapacağım|alıyorum|ortam|atama|dosyalarım|bende çalışmıyor|neden bende)/i.test(metin);
+  const komut = /^(ben|düzelt|duzelt|geri ?al|durum|son|nerede kald|görevler|gorevler|bitti|bitirdim|rapor|yardım|yardim|yapıyorum|yapiyorum|yapacağım|alıyorum|ortam|atama|dosyalarım|bende çalışmıyor|neden bende|issue)/i.test(metin);
   if (komut) setTimeout(() => { $('#yaziyor').textContent = `${BOT} yazıyor…`; }, 250);
   await fetch('/api/mesaj', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kisi: $('#kisi').value, metin }) });
 }

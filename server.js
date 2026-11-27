@@ -32,6 +32,12 @@ function yayinla(m) {
 
 const bot = new Bot({ repo: REPO, testKomutu: TEST_CMD, gonder: yayinla });
 
+// GitHub issue'ları: webhook (/api/github) her zaman açık; GITHUB_REPO=sahip/repo verilirse public repo dakikada bir izlenir
+const { GitHubKopru } = require('./github');
+const github = new GitHubKopru({ bot });
+bot.github = github;
+if (process.env.GITHUB_REPO) github.izle(process.env.GITHUB_REPO);
+
 function json(res, data, kod = 200) {
   res.writeHead(kod, { 'Content-Type': MIME['.json'], 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(data));
@@ -66,6 +72,12 @@ const server = http.createServer(async (req, res) => {
       json(res, { ok: true });
       bot.mesaj(String(kisi), String(metin));
       return undefined;
+    }
+    if (url.pathname === '/api/github' && req.method === 'POST') {
+      let ham = '';
+      for await (const p of req) ham += p;
+      const r = github.webhook({ olay: req.headers['x-github-event'], govde: ham, imza: req.headers['x-hub-signature-256'] });
+      return json(res, { mesaj: r.mesaj }, r.kod);
     }
     if (url.pathname === '/api/ortam' && req.method === 'POST') {
       const iz = await govde(req);

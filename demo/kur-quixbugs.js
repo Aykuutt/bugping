@@ -156,6 +156,9 @@ const veri = {
 fs.mkdirSync(DATA, { recursive: true });
 fs.writeFileSync(path.join(DATA, 'veri.json'), JSON.stringify(veri, null, 2), 'utf8');
 fs.writeFileSync(path.join(DATA, 'atama.json'), JSON.stringify(atama, null, 2), 'utf8');
+// GitHub kullanıcı adı → ekipteki ad (issue bildirimlerinde etiketlemek için); demo issue sayacını sıfırla
+fs.writeFileSync(path.join(DATA, 'github-ekip.json'), JSON.stringify({ Aykuutt: 'Aykut' }, null, 2), 'utf8');
+fs.rmSync(path.join(DATA, 'demo-issuelar.json'), { force: true });
 
 console.log(`Ekip algoritma projesi kuruldu: ${HEDEF} (${git(['rev-list', '--count', 'HEAD'])} commit, 4 kişi, 12 algoritma)`);
 // "Bende çalışıyor, sende çalışmıyor" demosu için ortam kayıtları (bu commit'e göre)
