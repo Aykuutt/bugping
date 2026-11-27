@@ -1,0 +1,15 @@
+{
+  "name": "bugping",
+  "version": "1.0.0",
+  "description": "Kod bozulduğunda ekibin grubuna tek mesaj: kim bozdu, neden bozuldu, nasıl düzelir.",
+  "private": true,
+  "scripts": {
+    "demo:kur": "node demo/kur-quixbugs.js",
+    "demo:bug": "node demo/quix-bug.js",
+    "start": "node server.js ../ekip-algoritma \"python -m pytest\""
+  },
+  "optionalDependencies": {
+    "@anthropic-ai/sdk": "^1.14.0"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BugPing · Proje raporu</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --surface-0: #f4f3f0;
+    --surface-1: #fcfcfb;
+    --border: #e3e1dc;
+    --grid: #ebe9e4;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted: #7a7974;
+    --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100;
+    --seq-0: #f0efec; --seq-1: #cde2fb; --seq-2: #86b6ef; --seq-3: #3987e5; --seq-4: #1c5cab; --seq-5: #0d366b;
+    --good: #0ca30c; --critical: #d03b3b; --warning: #fab219;
+    --accent: #128C7E;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --surface-0: #111110; --surface-1: #1a1a19; --border: #2e2e2b; --grid: #2a2a27;
+      --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86;
+      --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
+      --seq-0: #2a2a27; --seq-1: #104281; --seq-2: #1c5cab; --seq-3: #2a78d6; --seq-4: #5598e7; --seq-5: #9ec5f4;
+      --accent: #4ADE80;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; }
+  .viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh; padding: 28px clamp(14px, 4vw, 48px) 60px; }
+  .ic { max-width: 1180px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  header h1 { margin: 0; font-size: 30px; letter-spacing: -.5px; }
+  header h1 span { color: var(--accent); }
+  header p { margin: 4px 0 0; color: var(--text-secondary); }
+  .yazdir { border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); border-radius: 10px; padding: 9px 14px; font: inherit; cursor: pointer; }
+  h2 { font-size: 18px; margin: 30px 0 4px; }
+  .alt { color: var(--text-secondary); font-size: 14px; margin: 0 0 12px; }
+  .kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+  .tile small { color: var(--text-secondary); font-size: 13px; }
+  .tile b { display: block; font-size: 30px; letter-spacing: -.5px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .tile span { color: var(--text-muted); font-size: 12.5px; }
+  .panel { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+  .kisiler { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .kisi h3 { margin: 0 0 10px; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+  .renk { width: 12px; height: 12px; border-radius: 3px; display: inline-block; flex: none; }
+  .sayilar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 6px; margin-bottom: 12px; }
+  .sayilar div { font-size: 12px; color: var(--text-secondary); }
+  .sayilar b { display: block; font-size: 18px; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+  .etiket { font-size: 12px; color: var(--text-muted); margin: 10px 0 5px; text-transform: uppercase; letter-spacing: .6px; }
+  .cubuk-satir { display: grid; grid-template-columns: 74px 1fr 40px; align-items: center; gap: 8px; font-size: 13px; margin: 4px 0; }
+  .cubuk-satir .iz { height: 10px; background: var(--grid); border-radius: 0 4px 4px 0; overflow: hidden; }
+  .cubuk-satir .iz i { display: block; height: 100%; border-radius: 0 4px 4px 0; }
+  .cubuk-satir em { font-style: normal; color: var(--text-secondary); text-align: right; font-variant-numeric: tabular-nums; }
+  .isi { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; }
+  .isi i { aspect-ratio: 1; border-radius: 2px; background: var(--seq-0); }
+  .isi-eksen { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-muted); margin-top: 3px; }
+  .acik-gorev { font-size: 12.5px; color: var(--text-secondary); margin-top: 10px; }
+  .lejant { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--text-secondary); margin-bottom: 10px; }
+  .lejant span { display: inline-flex; align-items: center; gap: 6px; }
+  .iki { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; }
+  @media (max-width: 860px) { .iki { grid-template-columns: 1fr; } }
+  svg text { fill: var(--text-secondary); font-size: 12px; font-family: inherit; }
+  .yigin { display: flex; gap: 2px; height: 18px; margin: 3px 0 10px; }
+  .yigin i { height: 100%; }
+  .yigin i:first-child { border-radius: 4px 0 0 4px; }
+  .yigin i:last-child { border-radius: 0 4px 4px 0; }
+  .yigin i:only-child { border-radius: 4px; }
+  .dosya-ad { font-size: 13px; display: flex; justify-content: space-between; color: var(--text-primary); }
+  .dosya-ad span { color: var(--text-muted); font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; color: var(--text-muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  td { padding: 8px; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+  td.sayi { text-align: right; font-variant-numeric: tabular-nums; }
+  code { font-family: Consolas, ui-monospace, monospace; font-size: 12.5px; }
+  .rozet { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--border); color: var(--text-secondary); }
+  .rozet.iyi::before { content: '✓'; color: var(--good); font-weight: 700; }
+  .rozet.acik::before { content: '!'; color: var(--critical); font-weight: 700; }
+  .mini { display: inline-block; height: 8px; background: var(--seq-3); border-radius: 0 4px 4px 0; vertical-align: middle; margin-right: 6px; }
+  .not { font-size: 12.5px; color: var(--text-muted); margin-top: 26px; line-height: 1.5; }
+  #ipucu { position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 12.5px; box-shadow: 0 6px 20px rgba(0,0,0,.15); opacity: 0; transition: opacity .1s; z-index: 10; max-width: 260px; }
+  [data-tip] { cursor: default; }
+  @media print { .yazdir { display: none; } .viz-root { padding: 0; } }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <div class="ic">
+    <header>
+      <div>
+        <h1>Bug<span>Ping</span> · Proje raporu</h1>
+        <p id="altBaslik">Yükleniyor…</p>
+      </div>
+      <button class="yazdir" onclick="print()">PDF olarak kaydet</button>
+    </header>
+
+    <div class="kpi" id="kpi"></div>
+
+    <h2>Kim neye katkı verdi?</h2>
+    <p class="alt">Kişi bazında commit, satır, görev ve uzmanlık alanı. Sıralama yok; amaç katkıyı ve uzmanlığı görmek.</p>
+    <div class="kisiler" id="kisiler"></div>
+
+    <div class="iki">
+      <div>
+        <h2>Günlere göre commit</h2>
+        <p class="alt">Her gün kim kaç commit attı; altta o gün açılan hata sayısı.</p>
+        <div class="panel"><div class="lejant" id="lejant1"></div><div id="zaman"></div></div>
+      </div>
+      <div>
+        <h2>Kod sahipliği</h2>
+        <p class="alt">Kaynak dosyaların bugünkü halinde satırların kime ait olduğu.</p>
+        <div class="panel"><div class="lejant" id="lejant2"></div><div id="sahip"></div></div>
+      </div>
+    </div>
+
+    <h2>Riskli dosyalar</h2>
+    <p class="alt">Sık değişen, çok kişinin dokunduğu ve hata çıkaran dosyalar: test ve inceleme önceliği buralarda.</p>
+    <div class="panel"><table id="riskli"></table></div>
+
+    <h2>Hata geçmişi</h2>
+    <p class="alt">BugPing'in yakaladığı her hata ve ne kadar sürede kapandığı.</p>
+    <div class="panel"><table id="hatalar"></table></div>
+
+    <p class="not">Veri kaynağı: git geçmişi (commit, satır, dosya) ve BugPing kayıtları (hatalar, görevler). Grup sohbetinin içeriği okunmaz ve saklanmaz; yalnızca bota verilen komutların sonucu tutulur. Hatalar kişiye göre sıralanmaz.</p>
+  </div>
+</div>
+<div id="ipucu"></div>
+
+<script>
+'use strict';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const SERI = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)'];
+const SEQ = ['var(--seq-0)', 'var(--seq-1)', 'var(--seq-2)', 'var(--seq-3)', 'var(--seq-4)', 'var(--seq-5)'];
+let renkOf = {};
+const tarih = (t) => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+const tarihSaat = (t) => new Date(t).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+function lejant(kisiler) {
+  return kisiler.map((k) => `<span><i class="renk" style="background:${renkOf[k]}"></i>${esc(k)}</span>`).join('');
+}
+
+function ciz(r) {
+  const adlar = r.kisiler.map((k) => k.ad).sort((a, b) => a.localeCompare(b, 'tr'));
+  adlar.forEach((a, i) => { renkOf[a] = SERI[i % SERI.length]; });
+  const o = r.ozet;
+  $('#altBaslik').textContent = `${tarih(o.ilk)} – ${tarih(o.son)} · ${o.kisi} kişi · oluşturuldu ${tarihSaat(r.olusturuldu)}`;
+
+  $('#kpi').innerHTML = [
+    ['Commit', o.commit, `+${o.ekle} / −${o.sil} satır`],
+    ['Tamamlanan görev', o.gorevBiten, `${o.gorevAcik} görev açık`],
+    ['Yakalanan hata', o.hata, o.hataAcik ? `${o.hataAcik} hâlâ açık` : 'hepsi kapandı'],
+    ['Ort. düzelme süresi', o.ortDuzelme, 'hata açılışından kapanışa'],
+    ['En riskli dosya', r.riskli[0] ? r.riskli[0].dosya.split('/').pop() : '-', r.riskli[0] ? `${r.riskli[0].degisim} değişiklik · ${r.riskli[0].hata} hata` : ''],
+  ].map(([e, d, a]) => `<div class="tile"><small>${esc(e)}</small><b>${esc(d)}</b><span>${esc(a)}</span></div>`).join('');
+
+  // Kişi kartları
+  $('#kisiler').innerHTML = r.kisiler.slice().sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map((k) => {
+    const maxM = Math.max(1, ...k.modul.map((m) => m[1]));
+    const topM = k.modul.reduce((a, m) => a + m[1], 0) || 1;
+    const modul = k.modul.slice(0, 4).map(([ad, n]) => `<div class="cubuk-satir" data-tip="${esc(k.ad)} · ${esc(ad)}: ${n} satır değişiklik (%${Math.round((n / topM) * 100)})"><span>${esc(ad)}</span><div class="iz"><i style="width:${(n / maxM) * 100}%;background:${renkOf[k.ad]}"></i></div><em>%${Math.round((n / topM) * 100)}</em></div>`).join('');
+    const maxS = Math.max(1, ...k.saat);
+    const isi = k.saat.map((n, h) => `<i data-tip="${esc(k.ad)} · ${String(h).padStart(2, '0')}:00–${String(h + 1).padStart(2, '0')}:00 → ${n} commit" style="background:${SEQ[n ? Math.min(5, 1 + Math.round((n / maxS) * 4)) : 0]}"></i>`).join('');
+    return `<div class="panel kisi"><h3><i class="renk" style="background:${renkOf[k.ad]}"></i>${esc(k.ad)}</h3>
+      <div class="sayilar">
+        <div><b>${k.commit}</b>commit</div><div><b>+${k.ekle}</b>satır</div><div><b>${k.dosyalar}</b>dosya</div>
+        <div><b>${k.gorevBiten}</b>görev bitti</div><div><b>${esc(k.ortGorev)}</b>ort. görev</div><div><b>${k.hataDuzeltti}</b>hata düzeltti</div>
+      </div>
+      <div class="etiket">Uzmanlık alanı</div>${modul}
+      <div class="etiket">Çalışma saatleri</div><div class="isi">${isi}</div><div class="isi-eksen"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+      ${k.gorevAcik.length ? `<div class="acik-gorev">Şu an üzerinde: ${k.gorevAcik.map(esc).join(', ')}</div>` : ''}</div>`;
+  }).join('');
+
+  // Günlere göre yığılmış sütun
+  $('#lejant1').innerHTML = lejant(adlar);
+  const G = r.gunler;
+  const W = 520; const H = 236; const sol = 28; const alt = 44; const ust = 24;
+  const maxG = Math.max(1, ...G.map((g) => Object.values(g.commit).reduce((a, b) => a + b, 0)));
+  const adim = Math.ceil(maxG / 4) || 1;
+  const yMax = adim * 4;
+  const y = (v) => ust + (H - ust - alt) * (1 - v / yMax);
+  const bw = Math.min(56, ((W - sol) / G.length) * 0.55);
+  let svg = '';
+  for (let v = 0; v <= yMax; v += adim) svg += `<line x1="${sol}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${sol - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  G.forEach((g, i) => {
+    const cx = sol + ((W - sol) / G.length) * (i + 0.5);
+    let taban = 0;
+    const parcalar = adlar.filter((a) => g.commit[a]);
+    parcalar.forEach((a, j) => {
+      const n = g.commit[a];
+      const y1 = y(taban + n); const y0 = y(taban);
+      const ustte = j === parcalar.length - 1;
+      const h = Math.max(1, y0 - y1 - 2);
+      svg += ustte
+        ? `<path d="M${cx - bw / 2} ${y1 + h} V${y1 + 4} Q${cx - bw / 2} ${y1} ${cx - bw / 2 + 4} ${y1} H${cx + bw / 2 - 4} Q${cx + bw / 2} ${y1} ${cx + bw / 2} ${y1 + 4} V${y1 + h} Z" fill="${renkOf[a]}" data-tip="${esc(tarih(g.gun))} · ${esc(a)}: ${n} commit"/>`
+        : `<rect x="${cx - bw / 2}" y="${y1}" width="${bw}" height="${h}" fill="${renkOf[a]}" data-tip="${esc(tarih(g.gun))} · ${esc(a)}: ${n} commit"/>`;
+      taban += n;
+    });
+    const toplam = Object.values(g.commit).reduce((a, b) => a + b, 0);
+    if (toplam) svg += `<text x="${cx}" y="${y(toplam) - 6}" text-anchor="middle" style="fill:var(--text-primary);font-weight:600">${toplam}</text>`;
+    svg += `<text x="${cx}" y="${H - alt + 16}" text-anchor="middle">${esc(tarih(g.gun))}</text>`;
+    svg += `<text x="${cx}" y="${H - alt + 33}" text-anchor="middle" style="fill:${g.hata ? 'var(--critical)' : 'var(--text-muted)'}">${g.hata ? `${g.hata} hata` : '–'}</text>`;
+  });
+  $('#zaman').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Günlere göre commit sayısı">${svg}</svg>`;
+
+  // Kod sahipliği: dosya başına %100 yığılmış çubuk
+  $('#lejant2').innerHTML = lejant(adlar);
+  $('#sahip').innerHTML = Object.entries(r.sahip).map(([dosya, say]) => {
+    const top = Object.values(say).reduce((a, b) => a + b, 0) || 1;
+    const parcalar = adlar.filter((a) => say[a]).map((a) => `<i style="width:${(say[a] / top) * 100}%;background:${renkOf[a]}" data-tip="${esc(dosya)} · ${esc(a)}: ${say[a]} satır (%${Math.round((say[a] / top) * 100)})"></i>`).join('');
+    const enCok = Object.entries(say).sort((a, b) => b[1] - a[1])[0];
+    return `<div class="dosya-ad"><code>${esc(dosya)}</code><span>${esc(enCok[0])} %${Math.round((enCok[1] / top) * 100)}</span></div><div class="yigin">${parcalar}</div>`;
+  }).join('');
+
+  // Riskli dosyalar
+  const maxD = Math.max(1, ...r.riskli.map((x) => x.degisim));
+  $('#riskli').innerHTML = `<tr><th>Dosya</th><th>Değişiklik</th><th class="sayi">Satır</th><th class="sayi">Kişi</th><th class="sayi">Hata</th></tr>`
+    + r.riskli.slice(0, 7).map((x) => `<tr><td><code>${esc(x.dosya)}</code></td>
+      <td data-tip="${esc(x.dosya)}: ${x.degisim} commit'te değişti"><i class="mini" style="width:${(x.degisim / maxD) * 120}px"></i>${x.degisim}</td>
+      <td class="sayi">${x.satir}</td><td class="sayi">${x.kisi}</td>
+      <td class="sayi">${x.hata ? `<span class="rozet acik">${x.hata}</span>` : '0'}</td></tr>`).join('');
+
+  // Hata geçmişi
+  $('#hatalar').innerHTML = `<tr><th>Açıldı</th><th>Kırılan test</th><th>Dosya</th><th>Düzelten</th><th>Yöntem</th><th class="sayi">Süre</th></tr>`
+    + (r.hatalar.length ? r.hatalar.slice().reverse().map((h) => `<tr><td>${esc(tarihSaat(h.acildi))}</td><td>${esc((h.testler || []).join(', '))}</td>
+      <td>${(h.dosyalar || []).map((d) => `<code>${esc(d)}</code>`).join(', ')}</td><td>${esc(h.duzelten || '–')}</td><td>${esc(h.yontem || '–')}</td>
+      <td class="sayi">${h.kapandi ? `<span class="rozet iyi">${esc(h.sure)}</span>` : '<span class="rozet acik">açık</span>'}</td></tr>`).join('')
+      : '<tr><td colspan="6">Henüz hata yakalanmadı.</td></tr>');
+}
+
+// Ortak ipucu (hover)
+const ip = $('#ipucu');
+document.addEventListener('mousemove', (e) => {
+  const t = e.target.closest('[data-tip]');
+  if (!t) { ip.style.opacity = 0; return; }
+  ip.textContent = t.dataset.tip;
+  ip.style.opacity = 1;
+  const x = Math.min(innerWidth - ip.offsetWidth - 10, e.clientX + 14);
+  ip.style.left = `${x}px`;
+  ip.style.top = `${e.clientY + 16}px`;
+});
+
+fetch('/api/rapor').then((r) => r.json()).then(ciz).catch(() => { $('#altBaslik').textContent = 'Rapor verisi alınamadı.'; });
+</script>
+</body>
+</html>
