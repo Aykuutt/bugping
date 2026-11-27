@@ -1,21 +1,6 @@
 # BugPing · Goat of Data
 
-> **Bug'ı sen arama, cevap grubuna gelsin. Sen koduna dön.**
-
 Kod bozulduğunda ekibin grubuna **tek mesaj**: kim bozdu, neden bozuldu, nasıl düzelir.
-
-## Neden? Yazılımcının zamanı kod dışı işlere gidiyor
-
-Bir yazılımcının günü sadece kod yazmakla geçmiyor: hatayı aramak, log okumak, "kim bozdu, kim bakıyor?" diye sormak, "nerede kalmıştım?" diye hatırlamaya çalışmak, "bende neden çalışmıyor?" diye ortam farkı aramak, kime hangi işin atandığını takip etmek… Bunlar her gün saatler götürüyor ve her biri odağı bölüyor; bölünmeden sonra işe tam dönmek ise dakikalar sürüyor. BugPing bu **kod dışı işleri yazılımcının yerine yapar**, yazılımcıya kalan iş kod yazmak olur: daha kolay, daha verimli.
-
-| Her gün yapılan kod dışı iş | BugPing ile |
-|---|---|
-| Hatayı aramak, log okumak | Bot suçlu commit'i kendisi bulur, testle kanıtlar |
-| "Kim bozdu, kim bakıyor?" | Gruba kendisi yazar, `ben` ile sahiplenilir |
-| "Nerede kalmıştım?" | `nerede kaldım` |
-| "Bende neden çalışmıyor?" | `bende çalışmıyor` |
-| Kime ne atandı, hangi issue açık | GitHub issue bildirimi + `issue'larım` |
-| Proje sonunda kim ne yaptı | Otomatik proje raporu |
 
 - Her commit'te testleri otomatik koşar. Kırılırsa geçmiş commit'leri tek tek dener (sadece kırılan test dosyasını, ayrı bir çalışma ağacında) ve **testleri bozan commit'i** bulur.
 - Gruba tek mesaj atar: kırılan testler, suçlu commit, yazarı (etiketli), hatanın göründüğü yer ile asıl değişikliğin yeri, **dosyanın kime atandığı**, kişinin açık görevi, **hata hafızası** ("bu test 2 gün önce de kırılmıştı, Sude 15 dk'da çözmüştü") ve diff.
