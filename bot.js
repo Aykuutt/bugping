@@ -133,7 +133,7 @@ class Bot {
     };
     veri.guncelle((d) => { d.hatalar.push(kayit); });
     this.sayac += 1;
-    const acik = { no: this.sayac, kayitId: kayit.id, rapor, acildi: Date.now(), ilgilenen: null };
+    const acik = { no: this.sayac, kayitId: kayit.id, rapor, acildi: Date.now(), ilgilenen: null, sahip: sahip ? sahip.ad : null };
     this.aciklar.push(acik);
 
     const s = [];
@@ -283,11 +283,25 @@ class Bot {
   }
 
   issueListesi(kisi) {
-    if (!this.github) return this.soyle('GitHub bağlantısı kurulmamış.');
-    const liste = this.github.acikOlanlar(kisi);
-    if (!liste.length) return this.soyle(kisi ? `@${kisi} sana atanmış açık issue yok 🎉` : 'Açık issue yok 🎉');
+    const liste = this.github ? this.github.acikOlanlar(kisi) : [];
     const satir = (i) => `• #${i.no} "${i.baslik}"${i.atananlar.length ? ` · ${i.atananlar.map((a) => `@${a}`).join(', ')}` : ' · atanmamış'}${i.etiketler.length ? ` · ${i.etiketler.map((e) => `\`${e}\``).join(' ')}` : ''}`;
-    return this.soyle(`*${kisi ? `@${iyelik(kisi)} issue'ları` : 'Açık issue\'lar'}*\n${liste.map(satir).join('\n')}`);
+    // Açık test hataları da listeye girer: kişi bozduysa, ilgileniyorsa ya da kırılan dosya onunsa
+    const hatalar = this.aciklar.filter((a) => !kisi || a.ilgilenen === kisi || a.sahip === kisi || (a.rapor.suclu && a.rapor.suclu.yazar === kisi));
+    const rol = (a) => {
+      if (!kisi) return '';
+      if (a.ilgilenen === kisi) return ' · sen ilgileniyorsun';
+      if (a.rapor.suclu && a.rapor.suclu.yazar === kisi) return ' · senin commit\'in bozdu';
+      return ' · senin dosyan';
+    };
+    const s = [];
+    s.push(`*${kisi ? `@${iyelik(kisi)} issue'ları` : 'Açık issue\'lar'}*`);
+    s.push(liste.length ? liste.map(satir).join('\n') : (kisi ? '_Sana atanmış açık issue yok_ 🎉' : '_Açık issue yok_ 🎉'));
+    if (hatalar.length) {
+      s.push('', `*🔴 Açık test hataları${kisi ? ' (seni ilgilendiren)' : ''}*`);
+      s.push(hatalar.map((a) => `• Hata ${this.hataEtiketi(a)}${rol(a)}`).join('\n'));
+      s.push(this.aciklar.length > 1 ? 'Üstlenmek için `ben <no>` yaz.' : 'Üstlenmek için `ben` yaz.');
+    }
+    return this.soyle(s.join('\n'));
   }
 
   /* ---------- "bende çalışıyor, sende çalışmıyor" ---------- */
