@@ -35,13 +35,15 @@ Demoda WhatsApp grubu bilgisayarda simüle edilir. Analiz, testler, düzeltmeler
 
 ## Rakipler ve farkımız
 
-| Rakip | Ne yapıyor | Eksiği | BugPing |
-|---|---|---|---|
-| CI bildirimleri (GitHub Actions e-postası) | "Build kırıldı" der | Kim bozdu, neden, nasıl düzelir yok; log'ları sen okursun | Suçlu commit, yazarı, asıl dosya ve düzeltme tek mesajda |
-| AI asistanlar (Copilot, ChatGPT, Cursor) | Sorarsan açıklar | Önce hatayı fark edip doğru soruyu sorman gerekir; ekibi ve geçmişi bilmez | Sen sormadan gelir; ekibin hata hafızasını ve görevlerini bilir |
-| Hata izleme (Sentry vb.) | Canlıdaki hatayı yakalar | İş işten geçtikten sonra; commit ile bağı zayıf | Commit anında, canlıya çıkmadan yakalar |
-| `git bisect` araçları | Suçlu commit'i bulur | Elle çalıştırılır, sadece terminalde | Otomatik, ekibin grubunda, sonucu herkes görür |
-| GitHub → WhatsApp bildirim botları | Push/CI olayını iletir | Sadece "kırıldı" bilgisini taşır | Analiz + ekip iletişimi (`ben`, `nerede kaldım`, `bende çalışmıyor`) |
+| Rakip | Ne yapıyor | Eksiği | Yazılımcının eforu | BugPing |
+|---|---|---|---|---|
+| CI bildirimleri (GitHub Actions e-postası) | "Build kırıldı" der | Kim bozdu, neden, nasıl düzelir yok | Log'ları açıp kendisi okur | Suçlu commit, yazarı, asıl dosya ve düzeltme tek mesajda |
+| AI asistanlar (Copilot, ChatGPT, Cursor) | Sorarsan açıklar | Ekibi ve geçmişi bilmez; cevabı tahmindir | Hatayı fark eder, log'u kopyalar, yapıştırır, doğru soruyu sorar, cevabı ekibe anlatır | Sen sormadan gelir, sonucu testle kanıtlar, ekibin hepsi aynı anda görür |
+| Hata izleme (Sentry vb.) | Canlıdaki hatayı yakalar | İş işten geçtikten sonra; commit ile bağı zayıf | Panoya girip olayı commit'e kendisi bağlar | Commit anında, canlıya çıkmadan yakalar |
+| `git bisect` araçları | Suçlu commit'i bulur | Sadece terminalde, sonucu tek kişi görür | Komutları bilip elle çalıştırır | Otomatik, ekibin grubunda, sonucu herkes görür |
+| GitHub → WhatsApp bildirim botları | Push/CI olayını iletir | Sadece "kırıldı" bilgisini taşır | Sebebi yine kendisi arar | Analiz + ekip iletişimi (`ben`, `nerede kaldım`, `bende çalışmıyor`) |
+
+**Fark: sıfır efor.** Diğer araçlarda yazılımcı hatayı fark eder, log kopyalar, soru sorar, cevabı ekibe anlatır. BugPing'de kimse sormaz: bot commit anında kendisi gelir, suçlu commit'i **testleri gerçekten çalıştırarak kanıtlar** (yapay zekâ tahmini değil), sonucu **ekibin hepsine aynı anda** yazar ve **ekibin hata hafızasını** hatırlar. Yazılımcının yaptığı tek şey `ben` ya da `geri al` yazmak.
 
 Parçaların her biri ayrı ayrı var; BugPing bunları **ekibin konuştuğu yerde tek akışta** birleştirir.
 
