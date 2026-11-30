@@ -1,5 +1,8 @@
 # BugPing · Goat of Data
 
+> 🏆 **Pamukkale Hackathon 2026 · En İyi Yapay Zeka Entegrasyonu ödülü** (GDG on Campus Pamukkale)
+> Ekip: Nuri Enes Seyhan · Aykut Çakıcı · Sude Çukurtaş · Dilara Başer
+
 Kod bozulduğunda ekibin grubuna **tek mesaj**: kim bozdu, neden bozuldu, nasıl düzelir.
 
 - Her commit'te testleri otomatik koşar. Kırılırsa geçmiş commit'leri tek tek dener (sadece kırılan test dosyasını, ayrı bir çalışma ağacında) ve **testleri bozan commit'i** bulur.
